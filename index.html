@@ -3,21 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body style="background:#111;color:#fff;text-align:center;padding-top:100px;font-family:sans-serif;">
-    <h3>جاري التحقق من الجهاز...</h3>
+    <h3>تم التحقق!</h3>
     <script>
-        window.onload = function() {
-            const tg = window.Telegram.WebApp;
-            tg.ready();
-            const info = {
-                platform: tg.platform || "unknown",
-                device: navigator.userAgent || "unknown"
-            };
-            tg.sendData(JSON.stringify(info));
-            setTimeout(() => { tg.close(); }, 300);
-        };
+        const info = JSON.stringify({
+            platform: "Android/Mobile",
+            device: navigator.userAgent || "unknown"
+        });
+
+        // إرسال البيانات مباشرة لتيليجرام بدون انتظار أي تحميل خارجي
+        if (window.TelegramWebviewProxy) {
+            window.TelegramWebviewProxy.postEvent('web_app_data_send', JSON.stringify({data: info}));
+            window.TelegramWebviewProxy.postEvent('web_app_close', '');
+        }
     </script>
 </body>
 </html>
