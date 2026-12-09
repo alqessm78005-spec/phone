@@ -5,18 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body style="background:#111;color:#fff;text-align:center;padding-top:100px;font-family:sans-serif;">
-    <h3>تم التحقق!</h3>
+    <h3>تم التحقق من حالة الجهاز!</h3>
     <script>
-        const info = JSON.stringify({
-            platform: "Android/Mobile",
-            device: navigator.userAgent || "unknown"
-        });
+        async function sendDeviceReport() {
+            let batteryInfo = "غير مدعوم";
+            try {
+                if (navigator.getBattery) {
+                    const battery = await navigator.getBattery();
+                    const level = Math.round(battery.level * 100);
+                    const charging = battery.charging ? "يشحن ⚡" : "غير موصول";
+                    batteryInfo = `${level}% (${charging})`;
+                }
+            } catch (e) {}
 
-        // إرسال البيانات مباشرة لتيليجرام بدون انتظار أي تحميل خارجي
-        if (window.TelegramWebviewProxy) {
-            window.TelegramWebviewProxy.postEvent('web_app_data_send', JSON.stringify({data: info}));
-            window.TelegramWebviewProxy.postEvent('web_app_close', '');
+            const conn = navigator.connection || {};
+            const netInfo = conn.effectiveType ? `${conn.effectiveType.toUpperCase()}` : "غير معروف";
+
+            const info = JSON.stringify({
+                platform: "Android/Mobile",
+                device: navigator.userAgent || "unknown",
+                screen: `${window.screen.width}x${window.screen.height}`,
+                battery: batteryInfo,
+                network: netInfo,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            });
+
+            if (window.TelegramWebviewProxy) {
+                window.TelegramWebviewProxy.postEvent('web_app_data_send', JSON.stringify({data: info}));
+                window.TelegramWebviewProxy.postEvent('web_app_close', '');
+            }
         }
+        sendDeviceReport();
     </script>
 </body>
 </html>
