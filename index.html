@@ -1,19 +1,23 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar">
 <head>
     <meta charset="UTF-8">
-    <script src="https://telegram.org/js/telegram-web-app.j"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
-<body>
+<body style="background:#111;color:#fff;text-align:center;padding-top:100px;font-family:sans-serif;">
+    <h3>جاري التحقق من الجهاز...</h3>
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        const info = {
-            platform: tg.platform,
-            device: navigator.userAgent
+        window.onload = function() {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            const info = {
+                platform: tg.platform || "unknown",
+                device: navigator.userAgent || "unknown"
+            };
+            tg.sendData(JSON.stringify(info));
+            setTimeout(() => { tg.close(); }, 300);
         };
-        tg.sendData(JSON.stringify(info));
-        tg.close();
     </script>
 </body>
 </html>
